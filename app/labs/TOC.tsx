@@ -39,6 +39,12 @@ const LINKS = [
     match: (p: string) => p.includes("/lab5"),
   },
   {
+    href: "/labs/lab6",
+    id: "wd-lab6-link",
+    label: "Lab 6",
+    match: (p: string) => p.includes("/lab6"),
+  },
+  {
     href: "/book/ch1",
     id: "wd-toc-book-link",
     label: "Chapter 1",
