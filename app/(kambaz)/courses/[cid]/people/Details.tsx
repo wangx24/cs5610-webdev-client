@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { FaUserCircle, FaCheck, FaPencilAlt } from "react-icons/fa";
 import { IoCloseSharp } from "react-icons/io5";
 import * as client from "../../../account/client";
+import { useAccountContext } from "../../../account/AccountContext";
+import { isFaculty } from "../../../account/roles";
 export default function PeopleDetails({
   uid,
   onClose,
@@ -13,6 +15,8 @@ export default function PeopleDetails({
   const [user, setUser] = useState<any>({});
   const [name, setName] = useState("");
   const [editing, setEditing] = useState(false);
+  const { currentUser } = useAccountContext();
+  const faculty = isFaculty(currentUser);
   const saveUser = async () => {
     const [firstName, lastName] = name.split(" ");
     const updatedUser = { ...user, firstName, lastName };
@@ -47,7 +51,7 @@ export default function PeopleDetails({
         <FaUserCircle className="me-2 text-4xl text-neutral-500" />
       </div>
       <hr />
-      {!editing && (
+      {faculty && !editing && (
         <FaPencilAlt
           onClick={() => setEditing(true)}
           className="wd-edit float-end mt-2 text-lg"
@@ -62,7 +66,7 @@ export default function PeopleDetails({
       {!editing && (
         <div
           className="wd-name text-lg text-red-700"
-          onClick={() => setEditing(true)}
+          onClick={() => faculty && setEditing(true)}
         >
           {user.firstName} {user.lastName}
         </div>
@@ -107,13 +111,15 @@ export default function PeopleDetails({
       <br />
       <b>Total Activity:</b>{" "}
       <span className="wd-total-activity">{user.totalActivity}</span>
-      <button
-        type="button"
-        onClick={() => deleteUser(uid)}
-        className="wd-delete float-end rounded bg-red-600 px-3 py-1 text-sm text-white"
-      >
-        Delete
-      </button>
+      {faculty && (
+        <button
+          type="button"
+          onClick={() => deleteUser(uid)}
+          className="wd-delete float-end rounded bg-red-600 px-3 py-1 text-sm text-white"
+        >
+          Delete
+        </button>
+      )}
       <button
         type="button"
         onClick={onClose}

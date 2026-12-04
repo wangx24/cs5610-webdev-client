@@ -6,12 +6,15 @@ import {
   useAssignmentsStore,
   type Assignment,
 } from "../../../../store/assignmentsStore";
+import { useAccountContext } from "../../../../account/AccountContext";
+import { isFaculty } from "../../../../account/roles";
 
 export default function AssignmentEditor() {
   const { cid, aid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const assignmentId = typeof aid === "string" ? aid : "";
   const router = useRouter();
+  const { currentUser } = useAccountContext();
   const assignments = useAssignmentsStore((state) => state.assignments);
   const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const addAssignment = useAssignmentsStore((state) => state.addAssignment);
@@ -265,14 +268,16 @@ export default function AssignmentEditor() {
         >
           Cancel
         </button>
-        <button
-          type="button"
-          onClick={save}
-          id="wd-save"
-          className="rounded bg-red-600 px-4 py-2 text-white"
-        >
-          Save
-        </button>
+        {isFaculty(currentUser) && (
+          <button
+            type="button"
+            onClick={save}
+            id="wd-save"
+            className="rounded bg-red-600 px-4 py-2 text-white"
+          >
+            Save
+          </button>
+        )}
       </div>
     </div>
   );

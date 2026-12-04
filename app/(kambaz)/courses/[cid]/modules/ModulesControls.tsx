@@ -1,9 +1,12 @@
 import ModuleEditor from "./ModuleEditor";
+import { useAccountContext } from "../../../account/AccountContext";
+import { isFaculty } from "../../../account/roles";
 export default function ModulesControls({
   addModule,
 }: {
   addModule: (moduleName: string) => void;
 }) {
+  const { currentUser } = useAccountContext();
   return (
     <div
       id="wd-modules-controls"
@@ -28,7 +31,7 @@ export default function ModulesControls({
         <option value="publish-all">Publish All</option>
         <option value="unpublish-all">Unpublish All</option>
       </select>
-      <ModuleEditor addModule={addModule} />
+      {isFaculty(currentUser) && <ModuleEditor addModule={addModule} />}
     </div>
   );
 }

@@ -80,3 +80,64 @@ export const findCourseById = async (courseId: string) => {
   const { data } = await axios.get(`${COURSES_API}/${courseId}`);
   return data;
 };
+const QUIZZES_API = `${HTTP_SERVER}/api/quizzes`;
+// Quiz requests send the session cookie: the server checks the user's role.
+export const findQuizzesForCourse = async (courseId: string) => {
+  const { data } = await axiosWithCredentials.get(
+    `${COURSES_API}/${courseId}/quizzes`,
+  );
+  return data;
+};
+export const createQuizForCourse = async (courseId: string, quiz: unknown) => {
+  const { data } = await axiosWithCredentials.post(
+    `${COURSES_API}/${courseId}/quizzes`,
+    quiz,
+  );
+  return data;
+};
+export const findQuizById = async (quizId: string) => {
+  const { data } = await axiosWithCredentials.get(`${QUIZZES_API}/${quizId}`);
+  return data;
+};
+export const updateQuiz = async (quiz: { _id: string }) => {
+  const { data } = await axiosWithCredentials.put(
+    `${QUIZZES_API}/${quiz._id}`,
+    quiz,
+  );
+  return data;
+};
+export const deleteQuiz = async (quizId: string) => {
+  const { data } = await axiosWithCredentials.delete(`${QUIZZES_API}/${quizId}`);
+  return data;
+};
+type AnswerInput = { question: string; answer: string };
+export const gradeQuizPreview = async (quizId: string, answers: AnswerInput[]) => {
+  const { data } = await axiosWithCredentials.post(
+    `${QUIZZES_API}/${quizId}/grade`,
+    { answers },
+  );
+  return data;
+};
+export const findMyAttempt = async (quizId: string) => {
+  const { data } = await axiosWithCredentials.get(
+    `${QUIZZES_API}/${quizId}/attempts/current`,
+  );
+  return data;
+};
+export const submitAttempt = async (
+  quizId: string,
+  answers: AnswerInput[],
+  accessCode: string,
+) => {
+  const { data } = await axiosWithCredentials.post(
+    `${QUIZZES_API}/${quizId}/attempts`,
+    { answers, accessCode },
+  );
+  return data;
+};
+export const findMyAttemptsForCourse = async (courseId: string) => {
+  const { data } = await axiosWithCredentials.get(
+    `${COURSES_API}/${courseId}/attempts/current`,
+  );
+  return data;
+};
