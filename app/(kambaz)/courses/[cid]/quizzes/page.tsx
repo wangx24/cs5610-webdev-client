@@ -9,6 +9,7 @@ import {
   type Quiz,
   type QuizAttempt,
 } from "../../../store/quizzesStore";
+import { type Course } from "../../../store/coursesStore";
 import { useAccountContext } from "../../../account/AccountContext";
 import { isFaculty } from "../../../account/roles";
 export default function Quizzes() {
@@ -23,12 +24,15 @@ export default function Quizzes() {
   const deleteQuiz = useQuizzesStore((state) => state.deleteQuiz);
   const updateQuiz = useQuizzesStore((state) => state.updateQuiz);
   const [attempts, setAttempts] = useState<QuizAttempt[]>([]);
+  // Faculty's courses, for Copy.
+  const [courses, setCourses] = useState<Course[]>([]);
   const [sortKey, setSortKey] = useState<"title" | "due" | "available">();
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
     const load = async () => {
       setQuizzes(await client.findQuizzesForCourse(courseId));
-      if (currentUser && !faculty) {
+      if (faculty) setCourses(await client.findMyCourses());
+      else if (currentUser) {
         setAttempts(await client.findMyAttemptsForCourse(courseId));
       }
     };
@@ -47,6 +51,15 @@ export default function Quizzes() {
     const updated = { ...quiz, published: !quiz.published };
     await client.updateQuiz(updated);
     updateQuiz(updated);
+  };
+  // The server sets a new id and the target course.
+  const onCopyQuiz = async (quiz: Quiz, targetCourseId: string) => {
+    const created = await client.createQuizForCourse(targetCourseId, {
+      ...quiz,
+      title: `${quiz.title} (Copy)`,
+      published: false,
+    });
+    if (targetCourseId === courseId) addQuiz(created);
   };
   const scoreFor = (quizId: string) =>
     attempts.find((a) => a.quiz === quizId)?.score;
@@ -107,6 +120,8 @@ export default function Quizzes() {
               deleteQuiz={() => onDeleteQuiz(quiz._id)}
               togglePublish={() => onTogglePublish(quiz)}
               sortQuizzes={setSortKey}
+              courses={courses}
+              copyQuiz={(targetCourseId) => onCopyQuiz(quiz, targetCourseId)}
             />
           ))}
         </ul>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FaRocket, FaCheckCircle, FaBan } from "react-icons/fa";
 import { IoEllipsisVertical } from "react-icons/io5";
 import { type Quiz } from "../../../store/quizzesStore";
+import { type Course } from "../../../store/coursesStore";
 import { availabilityText, formatDate } from "./utils";
 
 export default function QuizItem({
@@ -14,6 +15,8 @@ export default function QuizItem({
   deleteQuiz,
   togglePublish,
   sortQuizzes,
+  courses,
+  copyQuiz,
 }: {
   cid: string;
   quiz: Quiz;
@@ -23,9 +26,13 @@ export default function QuizItem({
   deleteQuiz: () => void;
   togglePublish: () => void;
   sortQuizzes: (key: "title" | "due" | "available") => void;
+  courses: Course[];
+  copyQuiz: (courseId: string) => void;
 }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [showCopy, setShowCopy] = useState(false);
+  const [copyTo, setCopyTo] = useState(cid);
   const choose = (action: () => void) => {
     setShowMenu(false);
     action();
@@ -103,6 +110,13 @@ export default function QuizItem({
                   >
                     {quiz.published ? "Unpublish" : "Publish"}
                   </button>
+                  <button
+                    type="button"
+                    className="px-3 py-1.5 text-start hover:bg-neutral-100"
+                    onClick={() => choose(() => setShowCopy(true))}
+                  >
+                    Copy
+                  </button>
                   <span className="mt-1 border-t border-neutral-200 px-3 pt-2 text-xs text-neutral-500">
                     Sort
                   </span>
@@ -164,6 +178,59 @@ export default function QuizItem({
                 id="wd-delete-quiz-yes"
               >
                 Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showCopy && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          id="wd-copy-quiz-dialog"
+        >
+          <div className="w-full max-w-md rounded-lg bg-white shadow-lg">
+            <div className="border-b border-neutral-200 px-4 py-3">
+              <h3 className="m-0 text-lg font-semibold">Copy Quiz</h3>
+            </div>
+            <div className="px-4 py-3">
+              <label htmlFor="wd-copy-quiz-course" className="mb-1 block">
+                Copy {quiz.title} to
+              </label>
+              <select
+                id="wd-copy-quiz-course"
+                value={copyTo}
+                onChange={(e) => setCopyTo(e.target.value)}
+                className="w-full rounded border border-neutral-300 bg-white px-3 py-2"
+              >
+                {courses.map((course) => (
+                  <option key={course._id} value={course._id}>
+                    {course.number} {course.name}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 mb-0 text-sm text-neutral-600">
+                The copy starts unpublished.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-neutral-200 px-4 py-3">
+              <button
+                type="button"
+                onClick={() => setShowCopy(false)}
+                className="rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm"
+                id="wd-copy-quiz-cancel"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  copyQuiz(copyTo);
+                  setShowCopy(false);
+                }}
+                className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+                id="wd-copy-quiz-yes"
+              >
+                Copy
               </button>
             </div>
           </div>
