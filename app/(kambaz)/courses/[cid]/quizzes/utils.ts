@@ -1,4 +1,8 @@
-import type { Quiz } from "../../../store/quizzesStore";
+import type {
+  Quiz,
+  Question,
+  QuizAttempt,
+} from "../../../store/quizzesStore";
 
 export const QUIZ_TYPES: Record<string, string> = {
   GRADED_QUIZ: "Graded Quiz",
@@ -34,6 +38,41 @@ export const availabilityText = (quiz: Quiz) => {
 
 export const allowedAttempts = (quiz: Quiz) =>
   quiz.multipleAttempts ? quiz.howManyAttempts : 1;
+
+export const QUESTION_TYPES: Record<string, string> = {
+  MULTIPLE_CHOICE: "Multiple Choice",
+  TRUE_FALSE: "True/False",
+  FILL_IN_BLANK: "Fill in the Blank",
+};
+
+// Holds the fields of every type, so switching type loses nothing.
+export const newQuestion = (): Question => ({
+  _id: crypto.randomUUID(),
+  type: "MULTIPLE_CHOICE",
+  title: "New Question",
+  points: 1,
+  question: "",
+  choices: [],
+  correctAnswer: true,
+  possibleAnswers: [],
+});
+
+// Why a student can't start the quiz, or "" if they can.
+export const cannotStartReason = (
+  quiz: Quiz,
+  attempt: QuizAttempt | null,
+  signedIn: boolean,
+) => {
+  if (!signedIn) return "Sign in to take this quiz.";
+  if (availabilityOf(quiz) !== "AVAILABLE") return availabilityText(quiz);
+  if ((attempt?.attemptCount ?? 0) >= allowedAttempts(quiz))
+    return "No attempts left.";
+  return "";
+};
+
+// { questionId: answer } -> the list the server expects.
+export const toAnswerList = (quiz: Quiz, answers: Record<string, string>) =>
+  quiz.questions.map((q) => ({ question: q._id, answer: answers[q._id] ?? "" }));
 
 export const totalPoints = (quiz: Quiz) =>
   quiz.questions.reduce((sum, q) => sum + (Number(q.points) || 0), 0);

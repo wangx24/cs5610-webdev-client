@@ -11,9 +11,8 @@ import {
   QUIZ_TYPES,
   ASSIGNMENT_GROUPS,
   SHOW_CORRECT_ANSWERS,
-  availabilityOf,
-  availabilityText,
   allowedAttempts,
+  cannotStartReason,
   formatDate,
 } from "../utils";
 export default function QuizDetails() {
@@ -59,13 +58,7 @@ export default function QuizDetails() {
     ["Webcam Required", yesNo(quiz.webcamRequired)],
     ["Lock Questions After Answering", yesNo(quiz.lockQuestionsAfterAnswering)],
   ];
-  // Why a student can't start, or "" if they can.
-  const attemptsLeft = allowedAttempts(quiz) - (attempt?.attemptCount ?? 0);
-  let cannotStart = "";
-  if (!currentUser) cannotStart = "Sign in to take this quiz.";
-  else if (availabilityOf(quiz) !== "AVAILABLE")
-    cannotStart = availabilityText(quiz);
-  else if (attemptsLeft <= 0) cannotStart = "No attempts left.";
+  const cannotStart = cannotStartReason(quiz, attempt, !!currentUser);
   return (
     <div id="wd-quiz-details" className="max-w-3xl">
       {faculty && (

@@ -27,6 +27,7 @@ export type Quiz = {
   howManyAttempts: number;
   showCorrectAnswers: string;
   accessCode: string;
+  accessCodeRequired?: boolean; // sent to students instead of the code
   oneQuestionAtATime: boolean;
   webcamRequired: boolean;
   lockQuestionsAfterAnswering: boolean;
