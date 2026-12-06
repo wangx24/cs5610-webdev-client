@@ -127,7 +127,10 @@ export default function Dashboard() {
           <CourseCard
             key={c._id}
             course={c}
-            onEdit={() => setCourse(c)}
+            onEdit={() => {
+              setCourse(c);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
             onDelete={() => onDeleteCourse(c._id)}
             enrolled={currentUser ? isEnrolled(c._id) : undefined}
             onToggleEnrollment={

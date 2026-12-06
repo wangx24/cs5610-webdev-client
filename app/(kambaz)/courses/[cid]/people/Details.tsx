@@ -65,7 +65,7 @@ export default function PeopleDetails({
       )}
       {!editing && (
         <div
-          className="wd-name text-lg text-red-700"
+          className={`wd-name text-lg text-red-700 ${faculty ? "cursor-pointer" : ""}`}
           onClick={() => faculty && setEditing(true)}
         >
           {user.firstName} {user.lastName}

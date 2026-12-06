@@ -37,7 +37,7 @@ export default function PeopleTable({
           {users.map((user) => (
             <tr key={user._id} className="odd:bg-neutral-50">
               <td
-                className="wd-full-name p-2 text-nowrap"
+                className="wd-full-name cursor-pointer p-2 text-nowrap"
                 onClick={() => {
                   setShowDetails(true);
                   setShowUserId(user._id);
