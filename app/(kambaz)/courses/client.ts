@@ -124,6 +124,13 @@ export const findMyAttempt = async (quizId: string) => {
   );
   return data;
 };
+export const checkAccessCode = async (quizId: string, accessCode: string) => {
+  const { data } = await axiosWithCredentials.post(
+    `${QUIZZES_API}/${quizId}/access`,
+    { accessCode },
+  );
+  return data;
+};
 export const submitAttempt = async (
   quizId: string,
   answers: AnswerInput[],

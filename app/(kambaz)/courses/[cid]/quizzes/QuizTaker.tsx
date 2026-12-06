@@ -7,7 +7,7 @@ import {
 } from "react-icons/fa";
 import { type Quiz } from "../../../store/quizzesStore";
 import QuestionView from "./QuestionView";
-import { formatDate } from "./utils";
+import { formatDate, formatTime } from "./utils";
 // Answering screen shared by Preview and Take. Shows one question at a time
 // when the quiz says so, with Previous/Next and a question list.
 export default function QuizTaker({
@@ -17,7 +17,6 @@ export default function QuizTaker({
   setAnswer,
   savedAt,
   onSubmit,
-  top,
   bottom,
 }: {
   quiz: Quiz;
@@ -26,7 +25,6 @@ export default function QuizTaker({
   setAnswer: (questionId: string, answer: string) => void;
   savedAt: string;
   onSubmit: () => void;
-  top?: ReactNode;
   bottom?: ReactNode;
 }) {
   const [current, setCurrent] = useState(0);
@@ -43,7 +41,6 @@ export default function QuizTaker({
         dangerouslySetInnerHTML={{ __html: quiz.description }}
       />
       <hr className="mb-6 border-neutral-300" />
-      {top}
       {shown.map((index) => {
         const question = quiz.questions[index];
         return (
@@ -84,7 +81,9 @@ export default function QuizTaker({
       )}
       <div className="mb-6 flex items-center justify-end gap-4 border border-neutral-300 p-4">
         {savedAt && (
-          <span className="text-neutral-500">Quiz saved at {savedAt}</span>
+          <span className="text-neutral-500">
+            Quiz saved at {formatTime(new Date(savedAt))}
+          </span>
         )}
         <button
           type="button"

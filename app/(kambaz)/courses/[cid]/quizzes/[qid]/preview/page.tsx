@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { FaExclamationCircle, FaPencilAlt } from "react-icons/fa";
 import * as client from "../../../../client";
@@ -21,10 +22,8 @@ export default function QuizPreview() {
   const router = useRouter();
   const { currentUser } = useAccountContext();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
-  const [startedAt, setStartedAt] = useState("");
-  const { answers, setAnswer, savedAt, resetAnswers } = useSavedAnswers(
-    `wd-preview-${quizId}`,
-  );
+  const { answers, setAnswer, startedAt, savedAt, resetAnswers } =
+    useSavedAnswers(`wd-preview-${quizId}`);
   const [result, setResult] = useState<{
     score: number;
     answers: AttemptAnswer[];
@@ -37,7 +36,6 @@ export default function QuizPreview() {
     }
     const load = async () => {
       setQuiz(await client.findQuizById(quizId));
-      setStartedAt(new Date().toISOString());
     };
     load();
   }, [quizId, currentUser]);
@@ -50,7 +48,6 @@ export default function QuizPreview() {
   const tryAgain = () => {
     resetAnswers();
     setResult(null);
-    setStartedAt(new Date().toISOString());
   };
   const keepEditing = (
     <button
@@ -68,6 +65,9 @@ export default function QuizPreview() {
       <div className="mb-4 flex items-center gap-2 rounded bg-red-100 px-4 py-3 text-red-700">
         <FaExclamationCircle /> This is a preview of the quiz. Answers are
         graded but not saved.
+        <Link href={quizUrl} className="ms-auto">
+          Back to the quiz
+        </Link>
       </div>
       {result ? (
         <>

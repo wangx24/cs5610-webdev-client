@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { useQuizzesStore } from "../../../../../store/quizzesStore";
 import RichTextEditor from "../../RichTextEditor";
 import {
@@ -12,6 +13,8 @@ import {
 export default function QuizDetailsEditor() {
   const draft = useQuizzesStore((state) => state.draft);
   const setDraft = useQuizzesStore((state) => state.setDraft);
+  // Kept apart from timeLimit so clearing the number doesn't uncheck it.
+  const [hasTimeLimit, setHasTimeLimit] = useState((draft?.timeLimit ?? 0) > 0);
   if (!draft) return null;
   return (
     <div id="wd-quiz-details-editor">
@@ -109,10 +112,11 @@ export default function QuizDetailsEditor() {
             <input
               type="checkbox"
               id="wd-quiz-has-time-limit"
-              checked={draft.timeLimit > 0}
-              onChange={(e) =>
-                setDraft({ ...draft, timeLimit: e.target.checked ? 20 : 0 })
-              }
+              checked={hasTimeLimit}
+              onChange={(e) => {
+                setHasTimeLimit(e.target.checked);
+                setDraft({ ...draft, timeLimit: e.target.checked ? 20 : 0 });
+              }}
             />
             <label htmlFor="wd-quiz-has-time-limit">Time Limit</label>
             <input
@@ -120,11 +124,15 @@ export default function QuizDetailsEditor() {
               id="wd-quiz-time-limit"
               min={1}
               placeholder="20"
-              disabled={draft.timeLimit <= 0}
-              value={draft.timeLimit > 0 ? draft.timeLimit : ""}
+              disabled={!hasTimeLimit}
+              value={draft.timeLimit || ""}
               onChange={(e) =>
                 setDraft({ ...draft, timeLimit: Number(e.target.value) })
               }
+              // Empty while typing; back to the default 20 if left below 1.
+              onBlur={() => {
+                if (draft.timeLimit < 1) setDraft({ ...draft, timeLimit: 20 });
+              }}
               className="w-20 rounded border border-neutral-300 px-2 py-1 disabled:bg-neutral-100"
             />
             <span>Minutes</span>
@@ -151,11 +159,17 @@ export default function QuizDetailsEditor() {
                   id="wd-quiz-attempts"
                   min={1}
                   placeholder="1"
-                  value={draft.howManyAttempts}
+                  value={draft.howManyAttempts || ""}
                   onChange={(e) =>
                     setDraft({
                       ...draft,
                       howManyAttempts: Number(e.target.value),
+                    })
+                  }
+                  onBlur={() =>
+                    setDraft({
+                      ...draft,
+                      howManyAttempts: Math.max(1, draft.howManyAttempts),
                     })
                   }
                   className="w-20 rounded border border-neutral-300 px-2 py-1"

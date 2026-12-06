@@ -9,6 +9,9 @@ import { isFaculty } from "../../../../../account/roles";
 import QuizTaker from "../../QuizTaker";
 import useSavedAnswers from "../../useSavedAnswers";
 import { cannotStartReason, timeLimitText, toAnswerList } from "../../utils";
+// Code accepted earlier in this tab; sessionStorage only exists in the browser.
+const loadCode = (key: string) =>
+  typeof window === "undefined" ? "" : (sessionStorage.getItem(key) ?? "");
 export default function TakeQuiz() {
   const { cid, qid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
@@ -17,11 +20,13 @@ export default function TakeQuiz() {
   const { currentUser } = useAccountContext();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
-  const [startedAt, setStartedAt] = useState("");
-  const { answers, setAnswer, savedAt, forgetSaved } = useSavedAnswers(
-    `wd-answers-${currentUser?._id}-${quizId}`,
-  );
-  const [accessCode, setAccessCode] = useState("");
+  const { answers, setAnswer, startedAt, savedAt, forgetSaved } =
+    useSavedAnswers(`wd-answers-${currentUser?._id}-${quizId}`);
+  // Kept until the tab closes or the quiz is submitted, so a refresh
+  // doesn't ask again.
+  const codeKey = `wd-access-code-${currentUser?._id}-${quizId}`;
+  const [accessCode, setAccessCode] = useState(() => loadCode(codeKey));
+  const [codeAccepted, setCodeAccepted] = useState(accessCode !== "");
   const [error, setError] = useState("");
   const quizUrl = `/courses/${courseId}/quizzes/${quizId}`;
   useEffect(() => {
@@ -36,7 +41,6 @@ export default function TakeQuiz() {
         const loadedQuiz = await client.findQuizById(quizId);
         if (currentUser) setAttempt(await client.findMyAttempt(quizId));
         setQuiz(loadedQuiz);
-        setStartedAt(new Date().toISOString());
       } catch {
         setError("This quiz is not available.");
       }
@@ -54,6 +58,48 @@ export default function TakeQuiz() {
       </p>
     );
   }
+  const checkCode = async () => {
+    try {
+      await client.checkAccessCode(quizId, accessCode);
+    } catch (e: any) {
+      setError(e.response?.data?.message ?? "Could not check the code.");
+      return;
+    }
+    sessionStorage.setItem(codeKey, accessCode);
+    setError("");
+    setCodeAccepted(true);
+  };
+  if (quiz.accessCodeRequired && !codeAccepted) {
+    return (
+      <div id="wd-access-code" className="mx-auto w-full max-w-4xl">
+        <h2 className="mb-2 text-3xl font-semibold">{quiz.title}</h2>
+        <p className="mb-4">This quiz requires an access code.</p>
+        <div className="mb-4 flex items-center gap-2">
+          <label htmlFor="wd-take-access-code">Access Code</label>
+          <input
+            id="wd-take-access-code"
+            value={accessCode}
+            placeholder="Ask your instructor"
+            onChange={(e) => setAccessCode(e.target.value)}
+            className="rounded border border-neutral-300 px-2 py-1"
+          />
+          <button
+            type="button"
+            id="wd-access-code-submit"
+            className="rounded bg-red-600 px-4 py-2 text-white"
+            onClick={checkCode}
+          >
+            Submit
+          </button>
+        </div>
+        {error && (
+          <div className="mb-4 rounded bg-red-100 px-3 py-2 text-red-700">
+            {error}
+          </div>
+        )}
+      </div>
+    );
+  }
   const submit = async () => {
     try {
       await client.submitAttempt(
@@ -66,6 +112,7 @@ export default function TakeQuiz() {
       return;
     }
     forgetSaved();
+    sessionStorage.removeItem(codeKey);
     router.push(`${quizUrl}/results`);
   };
   return (
@@ -82,20 +129,6 @@ export default function TakeQuiz() {
         setAnswer={setAnswer}
         savedAt={savedAt}
         onSubmit={submit}
-        top={
-          quiz.accessCodeRequired && (
-            <div className="mb-6 flex items-center gap-2">
-              <label htmlFor="wd-take-access-code">Access Code</label>
-              <input
-                id="wd-take-access-code"
-                value={accessCode}
-                placeholder="Ask your instructor"
-                onChange={(e) => setAccessCode(e.target.value)}
-                className="rounded border border-neutral-300 px-2 py-1"
-              />
-            </div>
-          )
-        }
         bottom={
           error && (
             <div className="mb-4 rounded bg-red-100 px-3 py-2 text-red-700">

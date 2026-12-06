@@ -1,27 +1,39 @@
 import { useState } from "react";
-import { formatTime } from "./utils";
-// Reads answers saved earlier; localStorage only exists in the browser.
-const loadAnswers = (key: string): Record<string, string> => {
-  if (typeof window === "undefined") return {};
-  const saved = localStorage.getItem(key);
-  return saved ? JSON.parse(saved) : {};
+type SavedQuiz = {
+  answers: Record<string, string>;
+  startedAt: string;
+  savedAt: string;
 };
-// Answers in progress, kept in localStorage so a refresh doesn't lose them.
+const freshStart = (): SavedQuiz => ({
+  answers: {},
+  startedAt: new Date().toISOString(),
+  savedAt: "",
+});
+// Reads the copy saved earlier; localStorage only exists in the browser.
+const loadSaved = (key: string): SavedQuiz => {
+  if (typeof window === "undefined") return freshStart();
+  const saved = localStorage.getItem(key);
+  const parsed = saved ? JSON.parse(saved) : null;
+  // Older saves held only the answers; start over then.
+  return parsed?.answers ? parsed : freshStart();
+};
+// Answers and times kept in localStorage so a refresh doesn't lose them.
 export default function useSavedAnswers(key: string) {
-  const [answers, setAnswers] = useState(() => loadAnswers(key));
-  const [savedAt, setSavedAt] = useState("");
+  const [saved, setSaved] = useState(() => loadSaved(key));
   const setAnswer = (questionId: string, answer: string) => {
-    const next = { ...answers, [questionId]: answer };
-    setAnswers(next);
+    const next = {
+      ...saved,
+      answers: { ...saved.answers, [questionId]: answer },
+      savedAt: new Date().toISOString(),
+    };
+    setSaved(next);
     localStorage.setItem(key, JSON.stringify(next));
-    setSavedAt(formatTime(new Date()));
   };
   // Drops the saved copy but keeps the answers on screen.
   const forgetSaved = () => localStorage.removeItem(key);
   const resetAnswers = () => {
     forgetSaved();
-    setAnswers({});
-    setSavedAt("");
+    setSaved(freshStart());
   };
-  return { answers, setAnswer, savedAt, forgetSaved, resetAnswers };
+  return { ...saved, setAnswer, forgetSaved, resetAnswers };
 }
