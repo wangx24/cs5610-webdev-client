@@ -12,9 +12,6 @@ export default function FillInBlankEditor({
     setQuestion({ ...question, possibleAnswers });
   return (
     <div className="wd-fib-editor">
-      <p className="mb-2 text-sm text-neutral-600">
-        Enter every accepted answer. Case and extra spaces are ignored.
-      </p>
       {answers.map((answer, index) => (
         <div key={index} className="mb-2 flex items-center gap-2">
           <span className="w-32 text-sm">Possible Answer</span>
@@ -36,7 +33,7 @@ export default function FillInBlankEditor({
       ))}
       <button
         type="button"
-        className="inline-flex items-center gap-1 text-sm text-red-600"
+        className="ms-auto flex items-center gap-1 text-sm text-red-600"
         onClick={() => setAnswers([...answers, ""])}
       >
         <FaPlus /> Add Another Answer

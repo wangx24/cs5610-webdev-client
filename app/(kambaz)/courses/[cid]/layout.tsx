@@ -48,7 +48,7 @@ export default function CoursesLayout({
       <hr className="my-3" />
       <div className="flex gap-4">
         {showCourseNav ? (
-          <div className="hidden w-[140px] shrink-0 md:block">
+          <div className="sticky top-3 hidden w-[140px] shrink-0 self-start md:block">
             <CourseNavigation cid={courseId} />
           </div>
         ) : null}

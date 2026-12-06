@@ -8,9 +8,6 @@ export default function TrueFalseEditor({
 }) {
   return (
     <div className="wd-tf-editor">
-      <p className="mb-2 text-sm text-neutral-600">
-        Select the correct answer.
-      </p>
       {[true, false].map((value) => (
         <div key={String(value)} className="mb-2 flex items-center gap-2">
           <input

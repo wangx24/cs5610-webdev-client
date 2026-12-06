@@ -1,10 +1,11 @@
 import { useState } from "react";
 import Link from "next/link";
-import { FaRocket, FaCheckCircle, FaBan } from "react-icons/fa";
+import { FaCheckCircle, FaBan } from "react-icons/fa";
+import { RxRocket } from "react-icons/rx";
 import { IoEllipsisVertical } from "react-icons/io5";
 import { type Quiz } from "../../../store/quizzesStore";
 import { type Course } from "../../../store/coursesStore";
-import { availabilityText, formatDate } from "./utils";
+import { availabilityOf, availabilityText, formatDate } from "./utils";
 
 export default function QuizItem({
   cid,
@@ -39,7 +40,7 @@ export default function QuizItem({
   };
   return (
     <li className="wd-quiz-list-item flex items-center gap-3 border-b border-neutral-300 border-l-[3px] border-l-green-600 bg-white p-3">
-      <FaRocket
+      <RxRocket
         className={`shrink-0 text-xl ${
           quiz.published ? "text-green-700" : "text-neutral-400"
         }`}
@@ -52,13 +53,26 @@ export default function QuizItem({
           {quiz.title}
         </Link>
         <div className="mt-1 text-sm text-neutral-600">
-          <b>{availabilityText(quiz)}</b>
-          {quiz.due && ` | Due ${formatDate(quiz.due)}`}
-          {` | ${quiz.points} pts | ${quiz.questions.length} Questions`}
+          {availabilityOf(quiz) === "NOT_AVAILABLE" ? (
+            <>
+              <b>Not available until</b> {formatDate(quiz.available)}
+            </>
+          ) : (
+            <b>{availabilityText(quiz)}</b>
+          )}
+          <span className="mx-2">|</span>
+          <b>Due</b> {formatDate(quiz.due) || "-"}
+          <span className="mx-2">|</span>
+          {quiz.points} pts
+          <span className="mx-2">|</span>
+          {quiz.questions.length} Questions
           {!faculty && score !== undefined && (
-            <b className="wd-quiz-score text-neutral-900">
-              {` | Score: ${score}/${quiz.points}`}
-            </b>
+            <>
+              <span className="mx-2">|</span>
+              <b className="wd-quiz-score text-neutral-900">
+                Score: {score}/{quiz.points}
+              </b>
+            </>
           )}
         </div>
       </div>

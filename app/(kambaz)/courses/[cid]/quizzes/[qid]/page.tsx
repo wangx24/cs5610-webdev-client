@@ -14,6 +14,7 @@ import {
   allowedAttempts,
   cannotStartReason,
   formatDate,
+  timeLimitText,
 } from "../utils";
 export default function QuizDetails() {
   const { cid, qid } = useParams();
@@ -49,7 +50,7 @@ export default function QuizDetails() {
     ["Points", quiz.points],
     ["Assignment Group", ASSIGNMENT_GROUPS[quiz.assignmentGroup]],
     ["Shuffle Answers", yesNo(quiz.shuffleAnswers)],
-    ["Time Limit", `${quiz.timeLimit} Minutes`],
+    ["Time Limit", timeLimitText(quiz)],
     ["Multiple Attempts", yesNo(quiz.multipleAttempts)],
     ["How Many Attempts", allowedAttempts(quiz)],
     ["Show Correct Answers", SHOW_CORRECT_ANSWERS[quiz.showCorrectAnswers]],
@@ -113,8 +114,7 @@ export default function QuizDetails() {
           />
           <p className="mb-1">
             <b>Points</b> {quiz.points} | <b>Questions</b>{" "}
-            {quiz.questions.length} | <b>Time Limit</b> {quiz.timeLimit}{" "}
-            Minutes
+            {quiz.questions.length} | <b>Time Limit</b> {timeLimitText(quiz)}
           </p>
           <p className="mb-1">
             <b>Attempts</b> {attempt?.attemptCount ?? 0} of{" "}
@@ -147,7 +147,7 @@ export default function QuizDetails() {
           </div>
         </div>
       )}
-      <table id="wd-quiz-dates" className="w-full text-left text-sm">
+      <table id="wd-quiz-dates" className="w-full border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-neutral-300">
             <th className="p-2">Due</th>
@@ -157,7 +157,7 @@ export default function QuizDetails() {
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr className="border-b border-neutral-300">
             <td className="p-2">{formatDate(quiz.due) || "-"}</td>
             <td className="p-2">Everyone</td>
             <td className="p-2">{formatDate(quiz.available) || "-"}</td>

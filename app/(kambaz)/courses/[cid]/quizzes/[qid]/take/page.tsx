@@ -6,8 +6,9 @@ import * as client from "../../../../client";
 import { type Quiz, type QuizAttempt } from "../../../../../store/quizzesStore";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { isFaculty } from "../../../../../account/roles";
-import QuestionView from "../../QuestionView";
-import { cannotStartReason, toAnswerList } from "../../utils";
+import QuizTaker from "../../QuizTaker";
+import useSavedAnswers from "../../useSavedAnswers";
+import { cannotStartReason, timeLimitText, toAnswerList } from "../../utils";
 export default function TakeQuiz() {
   const { cid, qid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
@@ -16,7 +17,10 @@ export default function TakeQuiz() {
   const { currentUser } = useAccountContext();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [startedAt, setStartedAt] = useState("");
+  const { answers, setAnswer, savedAt, forgetSaved } = useSavedAnswers(
+    `wd-answers-${currentUser?._id}-${quizId}`,
+  );
   const [accessCode, setAccessCode] = useState("");
   const [error, setError] = useState("");
   const quizUrl = `/courses/${courseId}/quizzes/${quizId}`;
@@ -32,6 +36,7 @@ export default function TakeQuiz() {
         const loadedQuiz = await client.findQuizById(quizId);
         if (currentUser) setAttempt(await client.findMyAttempt(quizId));
         setQuiz(loadedQuiz);
+        setStartedAt(new Date().toISOString());
       } catch {
         setError("This quiz is not available.");
       }
@@ -60,57 +65,45 @@ export default function TakeQuiz() {
       setError(e.response?.data?.message ?? "Could not submit the quiz.");
       return;
     }
+    forgetSaved();
     router.push(`${quizUrl}/results`);
   };
   return (
-    <div id="wd-take-quiz" className="max-w-3xl">
-      <h2 className="mb-2 text-2xl font-semibold">{quiz.title}</h2>
+    <div id="wd-take-quiz" className="mx-auto w-full max-w-4xl">
+      <h2 className="mb-2 text-3xl font-semibold">{quiz.title}</h2>
       <p className="mb-4 text-sm text-neutral-600">
-        {quiz.points} pts | {quiz.questions.length} Questions | Time Limit{" "}
-        {quiz.timeLimit} Minutes
+        {quiz.points} pts | {quiz.questions.length} Questions | Time Limit:{" "}
+        {timeLimitText(quiz)}
       </p>
-      {quiz.accessCodeRequired && (
-        <div className="mb-4 flex items-center gap-2">
-          <label htmlFor="wd-take-access-code">Access Code</label>
-          <input
-            id="wd-take-access-code"
-            value={accessCode}
-            placeholder="Ask your instructor"
-            onChange={(e) => setAccessCode(e.target.value)}
-            className="rounded border border-neutral-300 px-2 py-1"
-          />
-        </div>
-      )}
-      <div
-        className="mb-4"
-        dangerouslySetInnerHTML={{ __html: quiz.description }}
+      <QuizTaker
+        quiz={quiz}
+        startedAt={startedAt}
+        answers={answers}
+        setAnswer={setAnswer}
+        savedAt={savedAt}
+        onSubmit={submit}
+        top={
+          quiz.accessCodeRequired && (
+            <div className="mb-6 flex items-center gap-2">
+              <label htmlFor="wd-take-access-code">Access Code</label>
+              <input
+                id="wd-take-access-code"
+                value={accessCode}
+                placeholder="Ask your instructor"
+                onChange={(e) => setAccessCode(e.target.value)}
+                className="rounded border border-neutral-300 px-2 py-1"
+              />
+            </div>
+          )
+        }
+        bottom={
+          error && (
+            <div className="mb-4 rounded bg-red-100 px-3 py-2 text-red-700">
+              {error}
+            </div>
+          )
+        }
       />
-      {quiz.questions.map((question, index) => (
-        <QuestionView
-          key={question._id}
-          question={question}
-          index={index}
-          answer={answers[question._id] ?? ""}
-          onAnswer={(answer) =>
-            setAnswers({ ...answers, [question._id]: answer })
-          }
-        />
-      ))}
-      {error && (
-        <div className="mb-4 rounded bg-red-100 px-3 py-2 text-red-700">
-          {error}
-        </div>
-      )}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          id="wd-take-submit"
-          className="rounded bg-red-600 px-4 py-2 text-white"
-          onClick={submit}
-        >
-          Submit Quiz
-        </button>
-      </div>
     </div>
   );
 }

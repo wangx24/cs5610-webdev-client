@@ -36,6 +36,10 @@ export const availabilityText = (quiz: Quiz) => {
   return availability === "CLOSED" ? "Closed" : "Available";
 };
 
+// timeLimit 0 means no limit.
+export const timeLimitText = (quiz: Quiz) =>
+  quiz.timeLimit > 0 ? `${quiz.timeLimit} Minutes` : "No Time Limit";
+
 export const allowedAttempts = (quiz: Quiz) =>
   quiz.multipleAttempts ? quiz.howManyAttempts : 1;
 
@@ -52,7 +56,12 @@ export const newQuestion = (): Question => ({
   title: "New Question",
   points: 1,
   question: "",
-  choices: [],
+  // Four empty choices to start with, as in Canvas.
+  choices: [1, 2, 3, 4].map(() => ({
+    _id: crypto.randomUUID(),
+    text: "",
+    correct: false,
+  })),
   correctAnswer: true,
   possibleAnswers: [],
 });
@@ -77,16 +86,23 @@ export const toAnswerList = (quiz: Quiz, answers: Record<string, string>) =>
 export const totalPoints = (quiz: Quiz) =>
   quiz.questions.reduce((sum, q) => sum + (Number(q.points) || 0), 0);
 
-// "Dec 5, 1:00 PM"
-export const formatDate = (iso: string) =>
-  iso
-    ? new Date(iso).toLocaleString("en-US", {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      })
-    : "";
+// Canvas style: "1pm", "11:40am"
+export const formatTime = (date: Date) => {
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+  const hour = hours % 12 || 12;
+  const time =
+    minutes === 0 ? `${hour}` : `${hour}:${String(minutes).padStart(2, "0")}`;
+  return `${time}${hours < 12 ? "am" : "pm"}`;
+};
+
+// Canvas style: "Sep 21 at 1pm", "Nov 30 at 11:40am"
+export const formatDate = (iso: string) => {
+  if (!iso) return "";
+  const date = new Date(iso);
+  const day = date.toLocaleString("en-US", { month: "short", day: "numeric" });
+  return `${day} at ${formatTime(date)}`;
+};
 
 // Dates are stored as ISO (UTC); <input type="datetime-local"> uses local time.
 export const toLocalInput = (iso: string) => {

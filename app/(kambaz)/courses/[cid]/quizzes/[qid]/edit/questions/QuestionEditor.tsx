@@ -8,13 +8,20 @@ import { QUESTION_TYPES } from "../../../utils";
 import MultipleChoiceEditor from "./MultipleChoiceEditor";
 import TrueFalseEditor from "./TrueFalseEditor";
 import FillInBlankEditor from "./FillInBlankEditor";
+// Instructions shown above the question, as in Canvas.
+const HINTS: Record<QuestionType, string> = {
+  MULTIPLE_CHOICE:
+    "Enter your question and multiple answers, then select the one correct answer.",
+  TRUE_FALSE:
+    "Enter your question text, then select if True or False is the correct answer.",
+  FILL_IN_BLANK:
+    "Enter your question text, then define all possible correct answers for the blank. Students will see the question followed by a small text box to type their answer.",
+};
 // Why the question can't be saved yet, or "" if it can.
 const problemWith = (question: Question) => {
   if (!question.title.trim()) return "Enter a title.";
   if (question.type === "MULTIPLE_CHOICE") {
     if (question.choices.length < 2) return "Add at least two answers.";
-    if (question.choices.some((c) => !c.text.trim()))
-      return "Answers can't be empty.";
     if (!question.choices.some((c) => c.correct))
       return "Select the correct answer.";
   }
@@ -37,16 +44,19 @@ export default function QuestionEditor({
 }) {
   const [question, setQuestion] = useState(initialQuestion);
   const [error, setError] = useState("");
+  // Blank answers are dropped before checking.
   const update = () => {
-    const problem = problemWith(question);
+    const cleaned = {
+      ...question,
+      choices: question.choices.filter((c) => c.text.trim()),
+      possibleAnswers: question.possibleAnswers.filter((a) => a.trim()),
+    };
+    const problem = problemWith(cleaned);
     if (problem) {
       setError(problem);
       return;
     }
-    onUpdate({
-      ...question,
-      possibleAnswers: question.possibleAnswers.filter((a) => a.trim()),
-    });
+    onUpdate(cleaned);
   };
   return (
     <div className="wd-question-editor rounded border border-neutral-300">
@@ -82,6 +92,7 @@ export default function QuestionEditor({
         />
       </div>
       <div className="p-3">
+        <p className="mb-2 text-sm text-neutral-600">{HINTS[question.type]}</p>
         <p className="mb-1 text-sm font-semibold">Question:</p>
         <div className="mb-4">
           <RichTextEditor

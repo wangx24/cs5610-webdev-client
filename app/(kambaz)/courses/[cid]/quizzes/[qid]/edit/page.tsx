@@ -106,17 +106,26 @@ export default function QuizDetailsEditor() {
             <label htmlFor="wd-quiz-shuffle">Shuffle Answers</label>
           </div>
           <div className="mb-3 flex items-center gap-2">
-            <label htmlFor="wd-quiz-time-limit">Time Limit</label>
+            <input
+              type="checkbox"
+              id="wd-quiz-has-time-limit"
+              checked={draft.timeLimit > 0}
+              onChange={(e) =>
+                setDraft({ ...draft, timeLimit: e.target.checked ? 20 : 0 })
+              }
+            />
+            <label htmlFor="wd-quiz-has-time-limit">Time Limit</label>
             <input
               type="number"
               id="wd-quiz-time-limit"
               min={1}
               placeholder="20"
-              value={draft.timeLimit}
+              disabled={draft.timeLimit <= 0}
+              value={draft.timeLimit > 0 ? draft.timeLimit : ""}
               onChange={(e) =>
                 setDraft({ ...draft, timeLimit: Number(e.target.value) })
               }
-              className="w-20 rounded border border-neutral-300 px-2 py-1"
+              className="w-20 rounded border border-neutral-300 px-2 py-1 disabled:bg-neutral-100"
             />
             <span>Minutes</span>
           </div>

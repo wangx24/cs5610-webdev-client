@@ -38,9 +38,6 @@ export default function MultipleChoiceEditor({
     });
   return (
     <div className="wd-mc-editor">
-      <p className="mb-2 text-sm text-neutral-600">
-        Enter the answers and select the correct one.
-      </p>
       {question.choices.map((choice) => (
         <div key={choice._id} className="mb-2 flex items-center gap-2">
           <input
@@ -56,8 +53,9 @@ export default function MultipleChoiceEditor({
           >
             {choice.correct ? "Correct Answer" : "Possible Answer"}
           </span>
-          <input
+          <textarea
             value={choice.text}
+            rows={2}
             placeholder="Answer text"
             onChange={(e) => updateChoiceText(choice._id, e.target.value)}
             className="flex-1 rounded border border-neutral-300 px-2 py-1"
@@ -70,7 +68,7 @@ export default function MultipleChoiceEditor({
       ))}
       <button
         type="button"
-        className="inline-flex items-center gap-1 text-sm text-red-600"
+        className="ms-auto flex items-center gap-1 text-sm text-red-600"
         onClick={addChoice}
       >
         <FaPlus /> Add Another Answer

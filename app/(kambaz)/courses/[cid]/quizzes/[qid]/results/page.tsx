@@ -43,7 +43,7 @@ export default function QuizResults() {
   const answerFor = (questionId: string) =>
     attempt.answers.find((a) => a.question === questionId);
   return (
-    <div id="wd-quiz-results" className="max-w-3xl">
+    <div id="wd-quiz-results" className="mx-auto w-full max-w-4xl">
       <h2 className="mb-2 text-2xl font-semibold">{quiz.title}: Results</h2>
       <div
         id="wd-results-summary"
